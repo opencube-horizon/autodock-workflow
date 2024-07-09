@@ -55,10 +55,6 @@ def autodock():
     pod_spec      = k8s.V1PodSpec(containers=[container], volumes=[volume])
     full_pod_spec = k8s.V1Pod(spec=pod_spec)
 
-    # GPU-specific pod specification
-    pod_spec_gpu      = k8s.V1PodSpec(containers=[container], volumes=[volume], runtime_class_name='nvidia')
-    full_pod_spec_gpu = k8s.V1Pod(spec=pod_spec_gpu)
-
     # 1a - Prepare the protein
     prepare_receptor = KubernetesPodOperator(
         task_id='prepare_receptor',
@@ -104,10 +100,7 @@ def autodock():
         # perform_docking: <filelist> -> ()
         perform_docking = KubernetesPodOperator(
             task_id='perform_docking',
-            full_pod_spec=full_pod_spec_gpu,
-            container_resources=k8s.V1ResourceRequirements(
-                limits={"nvidia.com/gpu": "1"}
-            ),
+            full_pod_spec=full_pod_spec,
             pool='gpu_pool',
 
             cmds=['/autodock/scripts/2_docking.sh'],
