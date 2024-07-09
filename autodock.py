@@ -19,7 +19,7 @@ params = {
     # PDBID of the receptor, which will be used to fetch protein data from PDB
     'pdbid': '7cpa',
 
-    # label of the ligand database, the filename for 
+    # label of the ligand database, the filename for
     # the corresponding database must be '{db_label}.sdf'
     'ligand_db': 'sweetlead',
 
@@ -32,7 +32,7 @@ namespace = conf.get('kubernetes_executor', 'NAMESPACE')
      schedule=None,
      catchup=False,
      params=params)
-def autodock(): 
+def autodock():
     import os.path
 
     volume = k8s.V1Volume(
@@ -86,7 +86,7 @@ def autodock():
 
     @task_group
     def docking(batch_label: str):
-        
+
         # prepare_ligands: <db_label> <batch_num> -> filelist_<db_label>_batch<batch_num>
         prepare_ligands = KubernetesPodOperator(
             task_id='prepare_ligands',
@@ -101,7 +101,6 @@ def autodock():
         perform_docking = KubernetesPodOperator(
             task_id='perform_docking',
             full_pod_spec=full_pod_spec,
-            pool='gpu_pool',
 
             cmds=['/autodock/scripts/2_docking.sh'],
             arguments=['{{ params.pdbid }}', batch_label],
@@ -115,7 +114,7 @@ def autodock():
 
     # for each batch_label, we create a prepare_ligand + perform_docking task
     d = docking.expand(batch_label=batch_labels)
-    
+
     # add post-processing
     d >> postprocessing
 
