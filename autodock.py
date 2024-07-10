@@ -9,7 +9,7 @@ from datetime import datetime
 
 from kubernetes.client import models as k8s
 
-IMAGE_NAME = 'gabinsc/autodock-gpu:1.5.3' # CHANGE ME
+IMAGE_NAME = 'gabinsc/autodock-gpu:1.5.3-CPU' # CHANGE ME
 PVC_NAME = 'pvc-autodock' # CHANGE ME
 
 MOUNT_PATH = '/data'
