@@ -81,7 +81,7 @@ def autodock():
     )
 
     @task
-    def get_batch_labels(n: int):
+    def get_batch_labels(n: int, params: dict):
         return [f"{params['ligand_db']}_batch{i}" for i in range(n+1)]
 
     @task_group
