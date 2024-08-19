@@ -21,15 +21,11 @@ RUN \
     && make DEVICE=CPU NUMWI=64
 
 FROM debian:stable-slim 
-RUN apt-get update && apt-get install -y wget ca-certificates openbabel
+RUN apt-get update && apt-get install -y wget ca-certificates openbabel autogrid
 
 COPY --from=builder /usr/share/keyrings/oneapi-archive-keyring.gpg /usr/share/keyrings/oneapi-archive-keyring.gpg 
 COPY --from=builder /etc/apt/sources.list.d/oneAPI.list /etc/apt/sources.list.d/oneAPI.list
 RUN apt-get update && apt-get install -y intel-oneapi-runtime-compilers-2024 intel-oneapi-runtime-opencl-2024
-
-WORKDIR /autodock/
-COPY --from=builder /autodock/AutoDock-GPU-1.5.3/bin/autodock_cpu_64wi ./autodock_gpu
-COPY --from=builder /autodock/x86_64Linux2/autogrid4 ./autogrid4
 
 # download and install mgltools
 WORKDIR /autodock/mgltools/
@@ -37,5 +33,9 @@ ADD https://ccsb.scripps.edu/mgltools/download/491/ ./mgltools.tar.gz
 RUN \
      tar xzOf mgltools.tar.gz mgltools_x86_64Linux2_1.5.7/MGLToolsPckgs.tar.gz | tar xz \
      && rm mgltools.tar.gz
+
+WORKDIR /autodock/
+COPY --from=builder /autodock/AutoDock-GPU-1.5.3/bin/autodock_cpu_64wi ./autodock_gpu
+COPY --from=builder /autodock/x86_64Linux2/autogrid4 ./autogrid4
 
 ADD scripts/ ./scripts/
