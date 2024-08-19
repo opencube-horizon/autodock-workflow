@@ -4,7 +4,7 @@ set -e
 [ $# != 1 ] && echo "usage: $0 pdbid" && exit 1
 
 MGLTOOLS=/autodock/mgltools
-AUTOGRID=/autodock/./autogrid4
+AUTOGRID=autogrid4
 SCRIPT=$(readlink -f "$0")
 SCRIPTDIR=$(dirname "$SCRIPT")
 
