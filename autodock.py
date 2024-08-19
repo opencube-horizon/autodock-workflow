@@ -110,7 +110,7 @@ def autodock():
         [prepare_receptor, prepare_ligands] >> perform_docking
 
     # converts (db_label, n) to a list of batch_labels
-    batch_labels = get_batch_labels(params.ligand_db, split_sdf.output)
+    batch_labels = get_batch_labels(params['ligand_db'], split_sdf.output)
 
     # for each batch_label, we create a prepare_ligand + perform_docking task
     d = docking.expand(batch_label=batch_labels)
