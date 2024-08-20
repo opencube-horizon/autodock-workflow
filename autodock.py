@@ -78,6 +78,7 @@ def autodock():
         full_pod_spec=full_pod_spec,
 
         cmds=['/autodock/scripts/3_post_processing.sh', '{{ params.pdbid }}', '{{ params.ligand_db }}'],
+        trigger_rule='all_done'
     )
 
     @task
