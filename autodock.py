@@ -94,7 +94,8 @@ def autodock():
             get_logs=True,
 
             cmds=['/autodock/scripts/1b_prepare_ligands.sh'],
-            arguments=['{{ params.pdbid }}', batch_label]
+            arguments=['{{ params.pdbid }}', batch_label],
+            skip_on_exit_code=99
         )
 
         # perform_docking: <filelist> -> ()

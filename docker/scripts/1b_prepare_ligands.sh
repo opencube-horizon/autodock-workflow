@@ -14,6 +14,12 @@ FILELIST=filelist_${BATCH_LABEL}
 # -m: split
 obabel ${BATCH_LABEL}.sdf -O ${BATCH_LABEL}_.pdbqt -m
 
-# Create a filelist from PBDID + all ligands in the batch
-echo $PDBID.maps.fld > $FILELIST
-ls ${BATCH_LABEL}_*.pdbqt >> $FILELIST
+
+if ls ${BATCH_LABEL}_*.pdbqt >/dev/null 2>&1; then
+    # Create a filelist from PBDID + all ligands in the batch
+    echo $PDBID.maps.fld > $FILELIST
+    ls ${BATCH_LABEL}_*.pdbqt >> $FILELIST
+else
+    # this is the skip return code
+    exit 99
+fi
