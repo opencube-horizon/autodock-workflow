@@ -23,7 +23,6 @@ The main DAG is contained in `autodock.py`, we also provide with the following f
 - `plot/` contains python scripts to create plots.
 
 ### Installation checklist (see _Setup & Installation_)
-- [ ] Kubernetes: PersistentVolume with name `pv-autodock`
 - [ ] Kubernetes: PersistentVolumeClaim with name `pvc-autodock`
 - [ ] Docker: Docker image available in public registry with name `example/autodock:1.5.3`
 - [ ] Apache Airflow: pool with name `gpu_pool` is created
@@ -40,21 +39,9 @@ The main DAG is contained in `autodock.py`, we also provide with the following f
 ### 1. Kubernetes _PersistentVolume_ and _PersistentVolumeClaim_
 The workflow relies on a specific PersitentVolumeClaim to be present on the Kubernetes cluster to store files during execution. In this step, we describe how to create a PersistentVolume, and a PersistentVolumeClaim attached to this volume.
 
-**PersistentVolume**. Your Kubernetes cluster administrator provides you with the name of the PersistentVolume you need to use. However, if you manage your own Kubernetes cluster, you need to create a PersistentVolume yourself, we provide an example in `misc/persistentVolume.yaml`, that you can deploy using:
+**PersistentVolume**. Your Kubernetes cluster administrator provides you with the name of the PersistentVolume you need to use. However, if you manage your own Kubernetes cluster, you need to setup the storage yourself. Please refer to the `misc/` folder for further instructions.
 
-```
-kubectl create -f misc/persistentVolume.yaml
-```
-
-In this example, and in the rest of this tutorial, the PersistentVolume is named `pv-autodock`. Please refer to Kubernetes documentation to learn more on PersistentVolume.
-
-**PersistentVolumeClaim**. Once you know the name of the PersistentVolume (in this example `pv-autodock`), you need to create a PersistentVolumeClaim, containing information on the storage size, and referring to the underlying PersistentVolume. An example is provided in `misc/pvclaim.yaml`, you can create it using:
-
-```
-kubectl create -f misc/pvclaim.yaml -n airflow
-```
-
-In this example, and in the rest of this tutorial, the PersistentVolumeClaim is named `pvc-autodock`. Furthermore, it has the same namespace as the one under which the Apache Airflow setup is deployed, here we use `airflow`.
+**PersistentVolumeClaim**. Once the name of the PersistentVolume is known, you need to create a PersistentVolumeClaim named `pvc-autodock`, containing information on the storage size, and referring to the underlying PersistentVolume. Please refer to the `misc/pvc-autodock.yaml` file for an example. Make sure that the PersistentVolumeClaim is in the same namespace as the Airflow setup.
 
 ### 2. Building the Docker image
 A Dockerfile is provided, along with scripts that will be included in the image, in the the `docker` folder.
