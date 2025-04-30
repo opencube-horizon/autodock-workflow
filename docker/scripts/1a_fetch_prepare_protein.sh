@@ -34,7 +34,7 @@ LIGAND_TYPES='A C HD N OA P NA'
 RECEPTOR_TYPES=$(awk '{ print $13 }' $PDBID.pdbqt | sort -u | xargs)
 
 # copy AD4.2_bound.dat in the same directory as grid.gpf
-cp $SCRIPTDIR/AD4.1_bound.dat AD4.1_bound.dat
+cp $SCRIPTDIR/AD4.1_bound.dat AD4.1_bound.dat || true
 
 tee $PDBID.gpf << EOF
 npts 60 60 60

@@ -8,18 +8,7 @@ set -e
 PDBID=$1
 BATCH_LABEL=$2
 
-FILELIST=filelist_${BATCH_LABEL}
-
 # Convert SDF to PDBQT
-# -m: split
-obabel ${BATCH_LABEL}.sdf -O ${BATCH_LABEL}_.pdbqt -m
+obabel ${BATCH_LABEL}.sdf -O ${BATCH_LABEL}.pdbqt
 
-
-if ls ${BATCH_LABEL}_*.pdbqt >/dev/null 2>&1; then
-    # Create a filelist from PBDID + all ligands in the batch
-    echo $PDBID.maps.fld > $FILELIST
-    ls ${BATCH_LABEL}_*.pdbqt >> $FILELIST
-else
-    # this is the skip return code
-    exit 99
-fi
+vina_split --input ${BATCH_LABEL}.pdbqt --ligand ${BATCH_LABEL}_

@@ -1,0 +1,43 @@
+# --- Building image ---
+FROM ubuntu:24.04 AS builder
+
+WORKDIR /tmp
+RUN apt-get update && apt-get install -y make g++ libssl-dev zlib1g-dev
+
+# build Python 2.7 from source
+ADD https://www.python.org/ftp/python/2.7.18/Python-2.7.18.tgz ./
+RUN tar xzf Python-2.7.18.tgz \
+    && cd Python-2.7.18 \
+    && ./configure --prefix '/python/' \
+    && make install \
+    && /python/bin/./python2.7 -m ensurepip \
+    && /python/bin/./pip install numpy
+
+# --- Actual image ---
+FROM ubuntu:24.04
+RUN apt-get update && apt-get install -y wget openbabel autogrid autodock-vina
+
+# transform the TARGETPLATFORM variable (arm64>aarch64, amd64>x86_64)
+ARG TARGETPLATFORM
+ARG TARGETPLATFORM=${TARGETPLATFORM#linux/}
+ARG TARGETPLATFORM=${TARGETPLATFORM/arm64/aarch64}
+ARG TARGETPLATFORM=${TARGETPLATFORM/amd64/x86_64}
+
+# download and install mgltools
+WORKDIR /autodock/mgltools
+ADD https://ccsb.scripps.edu/mgltools/download/491/ ./mgltools.tar.gz
+RUN \
+    tar xzOf mgltools.tar.gz mgltools_x86_64Linux2_1.5.7/MGLToolsPckgs.tar.gz | tar xz \
+    && rm mgltools.tar.gz
+
+# install python
+COPY --from=builder /python/ /usr/local/
+
+ARG VINA_VERSION=1.2.5
+
+WORKDIR /autodock
+ADD scripts/ ./scripts/
+RUN \
+    export VINA_VERSION=$(vina --version | grep -Eo '[0-9\.]+') \
+    && wget https://github.com/ccsb-scripps/AutoDock-Vina/releases/download/v${VINA_VERSION}/vina_split_${VINA_VERSION}_linux_${TARGETPLATFORM} -O /usr/bin/vina_split \
+    && chmod +x

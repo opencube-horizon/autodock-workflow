@@ -8,13 +8,6 @@ set -e
 PDBID=$1
 BATCH_LABEL=$2
 
-AUTODOCK_GPU=/autodock/autodock_gpu
-FILELIST=filelist_${BATCH_LABEL}
-
-echo $PDBID.maps.fld > $FILELIST
-ls ${BATCH_LABEL}_*.pdbqt >> $FILELIST
-
-
-# TODO: smart naming for ligands.pdbqt to avoid conflicts in shared storage, 
+# TODO: smart naming for ligands.pdbqt to avoid conflicts in shared storage,
 # which may (???) be used for several docking workloads
-$AUTODOCK_GPU --filelist $FILELIST
+vina --maps $PDBID.maps.fld --scoring ad4 --batch ${BATCH_LABEL}.pdbqt
