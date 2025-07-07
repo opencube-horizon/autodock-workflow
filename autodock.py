@@ -1,9 +1,8 @@
 from airflow import DAG, XComArg
-from airflow.models.xcom_arg import MapXComArg
 from airflow.models.param import Param
 from airflow.decorators import dag, task, task_group
 from airflow.configuration import conf
-from airflow.providers.cncf.kubernetes.operators.kubernetes_pod import KubernetesPodOperator
+from airflow.providers.cncf.kubernetes.operators.pod import KubernetesPodOperator
 
 from datetime import datetime
 
