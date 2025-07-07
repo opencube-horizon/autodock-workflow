@@ -40,4 +40,4 @@ ADD scripts/ ./scripts/
 RUN \
     export VINA_VERSION=$(vina --version | grep -Eo '[0-9\.]+') \
     && wget https://github.com/ccsb-scripps/AutoDock-Vina/releases/download/v${VINA_VERSION}/vina_split_${VINA_VERSION}_linux_${TARGETPLATFORM} -O /usr/bin/vina_split \
-    && chmod +x
+    && chmod +x /usr/bin/vina_split
