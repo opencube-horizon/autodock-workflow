@@ -8,7 +8,7 @@ from datetime import datetime
 
 from kubernetes.client import models as k8s
 
-IMAGE_NAME = 'gabinsc/autodock-vina:1.2.5' # CHANGE ME
+IMAGE_NAME = 'gabinsc/autodock-vina:1.2.7' # CHANGE ME
 PVC_NAME = 'pvc-autodock' # CHANGE ME
 
 MOUNT_PATH = '/data'
