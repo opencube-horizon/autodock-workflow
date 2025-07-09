@@ -25,7 +25,6 @@ params = {
     # number of ligands per chunk
     'ligands_chunk_size': 1000000,
 }
-namespace = conf.get('kubernetes_executor', 'NAMESPACE')
 
 @dag(start_date=datetime(2021, 1, 1),
      schedule=None,
