@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 
+DELIM = '$$$$\n'
+
 # split_sdf: (batch_size:int, db_label:str) -> n_batches: int
 
 import argparse
@@ -18,7 +20,7 @@ fname = db_label + '.sdf'
 with open(fname, 'r') as sdf:
     text = sdf.read()
 
-splitted = text.split('$$$$')
+splitted = text.split(DELIM)
 
 i = 0
 while splitted:
@@ -27,7 +29,7 @@ while splitted:
 
     # write the batch as SDF file
     with open(f'{db_label}_batch{i}.sdf', 'w') as f:
-        t = '$$$$'.join(batch)
+        t = DELIM.join(batch)
         f.write(t)
 
     i += 1
