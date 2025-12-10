@@ -18,7 +18,7 @@ fname = db_label + '.sdf'
 with open(fname, 'r') as sdf:
     text = sdf.read()
 
-splitted = text.split('$$$')
+splitted = text.split('$$$$')
 
 i = 0
 while splitted:
@@ -27,7 +27,7 @@ while splitted:
 
     # write the batch as SDF file
     with open(f'{db_label}_batch{i}.sdf', 'w') as f:
-        t = '$$$'.join(batch)
+        t = '$$$$'.join(batch)
         f.write(t)
 
     i += 1
