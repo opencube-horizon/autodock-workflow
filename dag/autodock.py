@@ -26,11 +26,14 @@ params = {
     'ligands_chunk_size': 1000000,
 }
 
-@dag(start_date=datetime(2021, 1, 1),
-     schedule=None,
-     catchup=False,
-     params=params)
-def autodock():
+with DAG(
+    "autodock",
+    start_date=datetime(2021, 1, 1),
+    schedule=None,
+    catchup=False,
+    params=params
+) as dag:
+
     import os.path
 
     volume = k8s.V1Volume(
@@ -117,6 +120,3 @@ def autodock():
 
     # add post-processing
     d >> postprocessing
-
-if __name__ == "__main__":
-    autodock()
