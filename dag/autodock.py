@@ -1,4 +1,4 @@
-from airflow import DAG, XComArg
+from airflow import DAG
 from airflow.models.param import Param
 from airflow.decorators import dag, task, task_group
 from airflow.configuration import conf
