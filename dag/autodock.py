@@ -84,7 +84,7 @@ with DAG(
 
     @task
     def get_batch_labels(n: int, params: None):
-        return [f"{params['ligand_db']}_batch{i}" for i in range(n+1)]
+        return [f"{params['ligand_db']}_batch{i}" for i in range(n)]
 
     @task_group
     def docking(batch_label: str):
