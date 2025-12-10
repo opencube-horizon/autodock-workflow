@@ -67,7 +67,7 @@ def autodock():
         full_pod_spec=full_pod_spec,
 
         cmds = ['/bin/sh', '-c'],
-        arguments=['/autodock/scripts/split_sdf.sh {{ params.ligands_chunk_size }} {{ params.ligand_db }} > /airflow/xcom/return.json'],
+        arguments=['/autodock/scripts/split_sdf {{ params.ligands_chunk_size }} {{ params.ligand_db }} > /airflow/xcom/return.json'],
         do_xcom_push=True,
     )
 
