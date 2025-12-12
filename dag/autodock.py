@@ -1,15 +1,14 @@
-from airflow import DAG, XComArg
-from airflow.models.xcom_arg import MapXComArg
+from airflow import DAG
 from airflow.models.param import Param
 from airflow.decorators import dag, task, task_group
 from airflow.configuration import conf
-from airflow.providers.cncf.kubernetes.operators.kubernetes_pod import KubernetesPodOperator
+from airflow.providers.cncf.kubernetes.operators.pod import KubernetesPodOperator
 
 from datetime import datetime
 
 from kubernetes.client import models as k8s
 
-IMAGE_NAME = 'gabinsc/autodock-gpu:1.5.3-CPU' # CHANGE ME
+IMAGE_NAME = 'gabinsc/autodock-vina:1.2.7' # CHANGE ME
 PVC_NAME = 'pvc-autodock' # CHANGE ME
 
 MOUNT_PATH = '/data'
@@ -26,13 +25,15 @@ params = {
     # number of ligands per chunk
     'ligands_chunk_size': 1000000,
 }
-namespace = conf.get('kubernetes_executor', 'NAMESPACE')
 
-@dag(start_date=datetime(2021, 1, 1),
-     schedule=None,
-     catchup=False,
-     params=params)
-def autodock():
+with DAG(
+    "autodock",
+    start_date=datetime(2021, 1, 1),
+    schedule=None,
+    catchup=False,
+    params=params
+) as dag:
+
     import os.path
 
     volume = k8s.V1Volume(
@@ -69,7 +70,7 @@ def autodock():
         full_pod_spec=full_pod_spec,
 
         cmds = ['/bin/sh', '-c'],
-        arguments=['/autodock/scripts/split_sdf.sh {{ params.ligands_chunk_size }} {{ params.ligand_db }} > /airflow/xcom/return.json'],
+        arguments=['/autodock/scripts/split_sdf {{ params.ligands_chunk_size }} {{ params.ligand_db }} > /airflow/xcom/return.json'],
         do_xcom_push=True,
     )
 
@@ -78,11 +79,12 @@ def autodock():
         full_pod_spec=full_pod_spec,
 
         cmds=['/autodock/scripts/3_post_processing.sh', '{{ params.pdbid }}', '{{ params.ligand_db }}'],
+        trigger_rule='all_done'
     )
 
     @task
-    def get_batch_labels(db_label: str, n: int):
-        return [f'{db_label}_batch{i}' for i in range(n+1)]
+    def get_batch_labels(n: int, params: None):
+        return [f"{params['ligand_db']}_batch{i}" for i in range(n)]
 
     @task_group
     def docking(batch_label: str):
@@ -94,7 +96,8 @@ def autodock():
             get_logs=True,
 
             cmds=['/autodock/scripts/1b_prepare_ligands.sh'],
-            arguments=['{{ params.pdbid }}', batch_label]
+            arguments=['{{ params.pdbid }}', batch_label],
+            skip_on_exit_code=99
         )
 
         # perform_docking: <filelist> -> ()
@@ -110,12 +113,10 @@ def autodock():
         [prepare_receptor, prepare_ligands] >> perform_docking
 
     # converts (db_label, n) to a list of batch_labels
-    batch_labels = get_batch_labels('sweetlead', split_sdf.output)
+    batch_labels = get_batch_labels(split_sdf.output)
 
     # for each batch_label, we create a prepare_ligand + perform_docking task
     d = docking.expand(batch_label=batch_labels)
 
     # add post-processing
     d >> postprocessing
-
-autodock()

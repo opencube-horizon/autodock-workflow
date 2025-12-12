@@ -1,0 +1,44 @@
+# --- Building image ---
+FROM debian:bookworm AS builder
+
+WORKDIR /tmp
+RUN apt-get update && apt-get install -y make g++ libssl-dev zlib1g-dev csh dh-autoreconf
+
+ARG AUTOGRID_VERSION=4.2.9
+ADD --checksum=sha256:d48eb3c72eb3708016ee27c297e2b7c3ad1e3d10e3ea2b0ea0cba95d4dcfbaf7 \
+    https://github.com/ccsb-scripps/AutoGrid/archive/refs/tags/v${AUTOGRID_VERSION}.tar.gz autogrid4.tar.gz
+
+RUN tar xzf autogrid4.tar.gz \
+    && mv AutoGrid-${AUTOGRID_VERSION}/ AutoGrid/ \
+    && cd AutoGrid \
+    && autoreconf -i \
+    && ./configure \
+    && make
+
+# --- Actual image ---
+FROM debian:bookworm
+RUN apt-get update && apt-get install -y wget openbabel python3-openbabel
+
+# install Meeko
+RUN apt-get install -y python3 python3-pip \
+    && pip install --break-system-packages meeko ProDy rdkit gemmi
+
+# transform the TARGETPLATFORM variable (arm64>aarch64, amd64>x86_64)
+ARG TARGETPLATFORM
+ARG TARGETPLATFORM=${TARGETPLATFORM#linux/}
+ARG TARGETPLATFORM=${TARGETPLATFORM%/v8}
+ARG TARGETPLATFORM=${TARGETPLATFORM/arm64/aarch64}
+ARG TARGETPLATFORM=${TARGETPLATFORM/amd64/x86_64}
+
+ARG VINA_VERSION=1.2.7
+
+WORKDIR /autodock
+ADD scripts/ ./scripts/
+RUN \
+    wget https://github.com/ccsb-scripps/AutoDock-Vina/releases/download/v${VINA_VERSION}/vina_${VINA_VERSION}_linux_${TARGETPLATFORM} -O /usr/bin/vina \
+    && chmod +x /usr/bin/vina
+RUN \
+    wget https://github.com/ccsb-scripps/AutoDock-Vina/releases/download/v${VINA_VERSION}/vina_split_${VINA_VERSION}_linux_${TARGETPLATFORM} -O /usr/bin/vina_split \
+    && chmod +x /usr/bin/vina_split
+
+COPY --from=builder /tmp/AutoGrid/autogrid4 /usr/bin/

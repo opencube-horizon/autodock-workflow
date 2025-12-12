@@ -1,5 +1,5 @@
 #!/bin/sh
-set -e
+set -ex
 
 # prepare_ligands: (pdbid:str, batch_label:str) -> ()
 
@@ -8,12 +8,7 @@ set -e
 PDBID=$1
 BATCH_LABEL=$2
 
-FILELIST=filelist_${BATCH_LABEL}
-
 # Convert SDF to PDBQT
-# -m: split
-obabel ${BATCH_LABEL}.sdf -O ${BATCH_LABEL}_.pdbqt -m
+obabel ${BATCH_LABEL}.sdf -O ${BATCH_LABEL}.pdbqt
 
-# Create a filelist from PBDID + all ligands in the batch
-echo $PDBID.maps.fld > $FILELIST
-ls ${BATCH_LABEL}_*.pdbqt >> $FILELIST
+vina_split --input ${BATCH_LABEL}.pdbqt --ligand ${BATCH_LABEL}_
