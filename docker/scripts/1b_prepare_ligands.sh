@@ -1,5 +1,5 @@
 #!/bin/sh
-set -e
+set -ex
 
 # prepare_ligands: (pdbid:str, batch_label:str) -> ()
 

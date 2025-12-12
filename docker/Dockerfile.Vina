@@ -21,7 +21,7 @@ RUN apt-get update && apt-get install -y wget openbabel python3-openbabel
 
 # install Meeko
 RUN apt-get install -y python3 python3-pip \
-    && pip install --break-system-packages meeko ProDy
+    && pip install --break-system-packages meeko ProDy rdkit gemmi
 
 # transform the TARGETPLATFORM variable (arm64>aarch64, amd64>x86_64)
 ARG TARGETPLATFORM
