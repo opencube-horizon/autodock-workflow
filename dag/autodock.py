@@ -53,7 +53,8 @@ with DAG(
     )
 
     # CPU/generic pod specification
-    pod_spec      = k8s.V1PodSpec(containers=[container], volumes=[volume])
+    pod_spec      = k8s.V1PodSpec(containers=[container], volumes=[volume],
+                                  security_context=k8s.V1PodSecurityContext(se_linux_options=k8s.V1SELinuxOptions(type="spc_t")))
     full_pod_spec = k8s.V1Pod(spec=pod_spec)
 
     # 1a - Prepare the protein
